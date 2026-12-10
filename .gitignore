@@ -1,0 +1,35 @@
+# ESP-IDF downloads and build outputs
+/build*/
+/managed_components/
+sdkconfig.old
+*.bin
+*.elf
+*.map
+
+# Local host tools, models and editor state
+.venv/
+__pycache__/
+*.pyc
+/vosk-model-*/
+.vscode/
+.idea/
+
+# Device contents and recordings
+/backups/
+/recordings/
+/HITCH/
+*.wav
+*.db
+*.db-*
+
+# Provisioned access and private configuration
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+device.crt
+device-password
+phone-access.txt
+openrouter-recorder.json

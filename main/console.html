@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0b0a"><title>Hitchnote</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0b0a;--face:#151412;--raise:#1b1a17;--line:#2a2824;--ink:#ece6d8;--mute:#979184;--red:#f0432c;--redt:#ff6e57;--f:"Helvetica Neue",Helvetica,"Arial Nova",Arial,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+main{max-width:440px;margin:0 auto;padding:0 12px 72px}
+@media(min-width:600px){main{padding:28px 16px 96px}}
+header{display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 4px}
+h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.03em}
+h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+h3{margin:20px 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+small,.hint,label{color:var(--mute)}
+small{font-size:13px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;background:none;border:1px solid #3a3833;border-radius:6px;cursor:pointer;touch-action:manipulation;transition:border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:#6b675e;background:rgba(255,255,255,.03)}
+button:disabled{opacity:.4;cursor:default}
+a{color:var(--ink);text-underline-offset:4px;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+.primary{background:var(--ink);color:#151412;border:0;font-weight:600}
+.primary:hover:not(:disabled){background:#fff}
+#connection{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+#connection:not(:empty)::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid var(--mute)}
+#connection[data-on="1"]::before{background:var(--ink);border-color:var(--ink)}
+
+.face{background:var(--face);border:1px solid var(--line);border-radius:10px;padding:12px 12px 20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 28px 48px -28px #000;transition:border-color .25s}
+.face.rec{border-color:rgba(240,67,44,.6)}
+.deck{background:#0e0d0c;border:1px solid #232120;border-radius:6px;box-shadow:inset 0 2px 10px rgba(0,0,0,.6);overflow:hidden}
+.deck canvas{display:block;width:100%;height:auto;aspect-ratio:400/164}
+.xport{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 4px 0}
+#timer{font-size:clamp(32px,10vw,52px);font-weight:300;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;transition:color .2s}
+.rec #timer{color:var(--redt)}
+.key{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:124px;height:56px;margin-bottom:4px;padding:0 16px;border:1px solid #3b3934;border-radius:7px;background:linear-gradient(#302e2a,#232220);font-weight:600;font-size:15px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 0 #060505,0 8px 12px rgba(0,0,0,.55);transition:transform .09s,box-shadow .09s,background .2s,border-color .2s}
+.key:hover:not(:disabled){background:linear-gradient(#383632,#282724);border-color:#3b3934}
+.key:active:not(:disabled),.key.on,.key.press{transform:translateY(3px);background:linear-gradient(#1d1c1a,#252421);box-shadow:inset 0 2px 4px rgba(0,0,0,.65),0 1px 0 #060505,0 2px 4px rgba(0,0,0,.5)}
+.key.on{border-color:rgba(240,67,44,.75)}
+.key:disabled.press{opacity:1}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--red);transition:border-radius .15s}
+.on .dot{border-radius:2px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 4px 0;font-size:13px;color:var(--mute)}
+#state{display:inline-flex;align-items:center;gap:8px}
+#state::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid var(--mute)}
+.rec #state{color:var(--ink)}
+.rec #state::before{background:var(--red);border-color:var(--red)}
+#climate{white-space:pre;font-variant-numeric:tabular-nums}
+.alert{margin:14px 4px 0;padding-left:10px;border-left:2px solid var(--red);font-size:14px}
+.alert:empty{display:none}
+
+#sessions{margin-top:36px}
+#sessions>h2{font-size:13px;font-weight:600;color:var(--mute);padding:0 4px 8px;letter-spacing:0}
+#library{border-top:1px solid var(--line)}
+#empty{margin:0;padding:20px 4px;color:var(--mute);border-top:1px solid var(--line)}
+.item{border-bottom:1px solid var(--line)}
+.take{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;padding:10px 4px;text-align:left;border:0;border-radius:0;transition:padding .15s,background .15s}
+.take:hover:not(:disabled){background:rgba(255,255,255,.03)}
+.take:focus-visible{outline-offset:-2px}
+.take span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.take small{font-variant-numeric:tabular-nums;white-space:nowrap}
+.take small.live{color:var(--redt)}
+.take[aria-expanded=true]{padding-left:14px;box-shadow:inset 2px 0 0 var(--red)}
+@keyframes fresh{from{background:rgba(240,67,44,.18)}to{background:transparent}}
+.fresh .take{animation:fresh 1.8s ease-out}
+#more{display:block;width:100%;margin-top:16px}
+
+#detail{padding:4px 14px 22px;background:var(--raise);border-top:1px solid var(--line)}
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:14px}
+.dhead button{min-height:36px;padding:4px 12px;font-size:14px}
+#title{overflow-wrap:anywhere;padding-top:4px}
+audio{display:block;width:100%;margin:16px 0 4px}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15px;line-height:1.55}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+#detail details{margin-top:6px;border-top:1px solid var(--line)}
+#detail details pre{padding-bottom:10px;color:#cfc9ba}
+.exports{display:flex;gap:24px;flex-wrap:wrap;margin:6px 0 0;font-size:14px}
+.exports a{display:inline-flex;align-items:center;min-height:44px}
+#retry{margin-top:6px}
+
+details.settings{margin-top:36px;border-top:1px solid var(--line)}
+.settings>summary{list-style:none;justify-content:space-between;padding:0 4px;font-size:14px;color:var(--mute)}
+.settings>summary::-webkit-details-marker{display:none}
+.settings>summary::after{content:"+";font-size:20px;line-height:1}
+.settings[open]>summary::after{content:"\2212"}
+.settings form{margin:0 4px 28px}
+.settings h3{margin-top:12px;color:var(--ink);font-size:15px}
+.hint{margin:0 0 12px;font-size:14px}
+label{display:block;margin:14px 0 6px;font-size:13px}
+input{display:block;width:100%;height:44px;padding:0 12px;background:#0f0e0d;border:1px solid #34322d;border-radius:5px}
+input:focus{border-color:var(--ink)}
+form button{margin-top:14px}
+#netlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#netlist button{min-height:36px;margin:0;padding:4px 12px;font-size:14px}
+#settingsMsg{margin:0 4px 16px;min-height:1.5em;font-size:14px;color:var(--mute)}
+#logout{margin:0 4px;color:var(--mute)}
+
+#pairing{margin:28px 0;padding:24px 20px;background:var(--face);border:1px solid var(--line);border-radius:10px}
+#pairing h2{font-size:20px;margin-bottom:8px}
+#pairing .primary{width:100%}
+
+@media(max-width:380px){.face{padding:10px 10px 18px}.key{min-width:112px;padding:0 12px}}
+@media(prefers-reduced-motion:no-preference){@keyframes pulse{50%{opacity:.3}}.rec #state::before{animation:pulse 1.2s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style></head><body><main>
+<header><h1>hitchnote</h1><small id="connection"></small></header>
+<section id="pairing" hidden><h2>Pair this browser</h2><p class="hint">Press KEY on the idle recorder for a six-digit code. You can also use your device password.</p><form id="pair"><label for="secret">Pairing code or device password</label><input id="secret" type="password" required maxlength="63" autocomplete="off"><button class="primary">Pair browser</button></form><p id="pairError" class="alert" role="alert"></p></section>
+<div id="app" hidden>
+<div class="face" id="face"><div class="deck" aria-hidden="true"><canvas id="tape" width="400" height="164"></canvas></div>
+<div class="xport"><strong id="timer">00:00:00</strong><button id="record" class="key" type="button" disabled><i class="dot"></i><span>Record</span></button></div>
+<div class="meta"><span id="state" role="status"></span><span id="climate" hidden></span></div><p id="error" class="alert" role="alert"></p></div>
+<section id="sessions"><h2>Sessions</h2><p id="empty" hidden>No sessions yet. Press Record to start one.</p><div id="library"></div><button id="more" type="button" hidden>Earlier sessions</button></section>
+<section id="detail" hidden><div class="dhead"><h2 id="title"></h2><button id="close" type="button">Close</button></div>
+<audio controls preload="none" hidden></audio><h3>Session notes</h3><pre id="notes"></pre><details><summary>Transcript</summary><pre id="transcript"></pre></details>
+<p class="exports"><a id="wav">Download audio</a><a id="txt">Download transcript</a></p><button id="retry" type="button" hidden>Retry processing</button></section>
+<details class="settings"><summary>Recorder settings</summary>
+<form id="wifi"><h3>Wi-Fi</h3><p class="hint">At a new location, join the HitchNote hotspot and open <a href="https://192.168.4.1">192.168.4.1</a> to update the network.</p><button type="button" id="scan">Find networks</button><div id="netlist"></div><label for="ssid">Network name</label><input id="ssid" name="wifi" list="networks" maxlength="32" required><datalist id="networks"></datalist><label for="psk">Wi-Fi password</label><input id="psk" type="password" name="psk" maxlength="64" autocomplete="new-password"><button>Save Wi-Fi</button></form>
+<form id="cloudForm"><h3>OpenRouter</h3><p class="hint" id="cloud"></p><label for="key">Replace API key</label><input id="key" name="key" type="password" autocomplete="off" required><button>Save key</button></form>
+<p id="settingsMsg" role="status"></p><button id="logout" type="button">Forget this browser</button></details></div></main>
+<script>
+const $=s=>document.querySelector(s),TAU=Math.PI*2,RM=matchMedia('(prefers-reduced-motion: reduce)');
+let recording=false,card=false,posting=false,selected='',takes=[],paired=false,halted=false,timer=0,busy=false,again=false,due=0,fresh=false,ctl=null;
+const items=new Map(),cache=new Map();
+const time=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(v=>String(v).padStart(2,'0')).join(':');
+const setText=(e,v)=>{if(e.textContent!==v)e.textContent=v};
+const label=t=>t.theme||'Take '+Number(t.id.slice(1));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function view(ready){paired=ready;$('#app').hidden=!ready;$('#pairing').hidden=ready;if(!ready)$('#connection').textContent=''}
+function expire(){const was=paired;halted=true;clearTimeout(timer);ctl?.abort();releaseAudio();view(false);setText($('#pairError'),was?'Pairing expired. Enter a new code or the device password.':'')}
+
+/* One request at a time: the ESP has four sockets and audio may hold one. */
+let chain=Promise.resolve();
+function api(path,o={},as){
+ const run=async()=>{
+  const ext=o.signal;if(ext?.aborted)throw new DOMException('Aborted','AbortError');
+  const c=new AbortController(),kill=()=>c.abort(),t=setTimeout(kill,12000);ext?.addEventListener('abort',kill);
+  try{const r=await fetch(path,{cache:'no-store',...o,signal:c.signal});
+   if(!r.ok){if(r.status===401&&path!=='/pair')expire();throw Error((await r.text())||'Request failed')}
+   return as?await r[as]():r}
+  catch(e){if(e.name==='AbortError'&&!ext?.aborted)throw Error('Recorder did not respond.');if(e instanceof TypeError)throw Error('Recorder unreachable. Check the Wi-Fi connection.');throw e}
+  finally{clearTimeout(t);ext?.removeEventListener('abort',kill)}};
+ const p=chain.then(run);chain=p.catch(()=>{});return p}
+const post=(path,body,as)=>api(path,{method:'POST',headers:{'X-Hitchnote':'1','Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)},as);
+const showError=e=>{if(e.name!=='AbortError')setText($('#error'),e.message)};
+
+/* Transport: reels, taut tape and the live level written at the record head. */
+const cv=$('#tape'),g=cv.getContext('2d'),W=400,H=164,HX=132,TY=136,LX=60,RX=340,PY=130,PR=6,CY=62,C1=74,C2=326,FR=45,RMAX=38,RMIN=17,RED='#f0432c';
+const S={rec:false,speed:0,dist:0,lastD:0,angL:0,angR:0,p:0,pBase:0,pAt:0,lev:0,target:0,at:0,fade:0,lamp:0,samples:[],rw:false,t:0};
+let raf=0,SC=1;
+const FL=new Path2D();FL.arc(0,0,FR,0,TAU);
+for(let i=0;i<3;i++){const c=Math.PI/2+i*TAU/3,a=c-.75,b=c+.75;FL.moveTo(Math.cos(a)*40,Math.sin(a)*40);FL.arc(0,0,40,a,b);FL.lineTo(Math.cos(b)*19,Math.sin(b)*19);FL.arc(0,0,19,b,a,true);FL.closePath()}
+FL.moveTo(5.5,0);FL.arc(0,0,5.5,0,TAU);
+const radii=p=>{const a=RMAX*RMAX,b=RMIN*RMIN,rs=Math.sqrt(a-(a-b)*p);return[rs,Math.sqrt(a+b-rs*rs)]};
+function tang(r){const dx=LX-C1,dy=PY-CY,L=Math.hypot(dx,dy),ph=Math.atan2(dy,dx),a=Math.acos(Math.max(-1,Math.min(1,(r-PR)/L))),u=ph+a,v=ph-a;return Math.cos(u)<Math.cos(v)?u:v}
+const pNow=()=>Math.min(1,S.pBase+(performance.now()-S.pAt)/6e5);
+function step(dt){
+ if(RM.matches){S.speed=0;S.lamp=S.rec?1:0;S.fade=S.rec?1:0;S.p=S.rec?pNow():0;if(!S.rec)S.samples=[];return}
+ S.rw=!S.rec&&S.p>.0005;
+ S.speed+=((S.rec?1:S.rw?-6:0)-S.speed)*(1-Math.exp(-dt/.22));
+ const v=S.speed*40;S.dist+=v*dt;
+ if(S.rec)S.p=pNow();else if(S.rw)S.p=Math.max(0,S.p-dt*.6);
+ const [rs,rt]=radii(S.p);S.angL-=v/rs*dt;S.angR-=v/rt*dt;
+ if(S.rec){const stale=performance.now()-S.at>1600;S.lev+=((stale?0:S.target)-S.lev)*(1-Math.exp(-dt/.09));
+  while(S.dist-S.lastD>=2){S.lastD+=2;S.samples.push({d:S.lastD,v:S.lev})}}
+ while(S.samples.length&&HX+S.dist-S.samples[0].d>RX)S.samples.shift();
+ S.fade+=((S.rec?1:0)-S.fade)*(S.rec?1:1-Math.exp(-dt/.35));
+ S.lamp+=((S.rec?1:0)-S.lamp)*(1-Math.exp(-dt/.08));
+ if(!S.rec&&S.fade<.01){S.samples=[];S.lev=0}}
+function flange(x,ang){g.save();g.translate(x,CY);g.rotate(ang);g.fillStyle='#c4beaf';g.fill(FL,'evenodd');g.lineWidth=1;g.strokeStyle='rgba(0,0,0,.35)';g.stroke(FL);
+ g.strokeStyle='rgba(255,255,255,.4)';g.beginPath();g.arc(0,0,FR-.5,0,TAU);g.stroke();g.strokeStyle='rgba(0,0,0,.2)';g.beginPath();g.arc(0,0,12,0,TAU);g.stroke();g.restore()}
+function pack(x,r){g.fillStyle='#2b2723';g.beginPath();g.arc(x,CY,r,0,TAU);g.fill();g.strokeStyle='rgba(236,230,216,.16)';g.lineWidth=1;g.beginPath();g.arc(x,CY,r-.5,0,TAU);g.stroke();
+ g.strokeStyle='rgba(236,230,216,.05)';for(let q=r-5;q>RMIN-3;q-=5){g.beginPath();g.arc(x,CY,q,0,TAU);g.stroke()}}
+function head(x,y,w,h,tip){g.fillStyle='#33302b';g.strokeStyle='#4b473f';g.lineWidth=1;g.fillRect(x-w/2,y,w,h);g.strokeRect(x-w/2+.5,y+.5,w-1,h-1);g.fillStyle='#8a8478';g.fillRect(x-tip/2,y+h,tip,TY-1-y-h)}
+function draw(){
+ const w=cv.clientWidth||W,d=Math.min(3,devicePixelRatio||1),pw=Math.round(w*d);if(cv.width!==pw){cv.width=pw;cv.height=Math.round(pw*H/W)}
+ SC=cv.width/W;g.setTransform(SC,0,0,SC,0,0);g.clearRect(0,0,W,H);g.lineJoin='round';
+ const [rs,rt]=radii(S.p),nL=tang(rs),nR=Math.PI-tang(rt);
+ for(const x of[LX,RX]){g.beginPath();g.arc(x,PY,PR,0,TAU);g.fillStyle='#77726a';g.fill();g.lineWidth=1;g.strokeStyle='#3a3732';g.stroke();g.beginPath();g.arc(x,PY,2,0,TAU);g.fillStyle='#26241f';g.fill()}
+ pack(C1,rs);pack(C2,rt);
+ g.beginPath();g.moveTo(C1+rs*Math.cos(nL),CY+rs*Math.sin(nL));g.arc(LX,PY,PR,nL,Math.PI/2,true);g.arc(RX,PY,PR,Math.PI/2,nR,true);g.lineTo(C2+rt*Math.cos(nR),CY+rt*Math.sin(nR));
+ g.strokeStyle='#b3ac9c';g.lineWidth=2;g.stroke();
+ g.fillStyle='rgba(236,230,216,.3)';for(let x=LX+((S.dist%22)+22)%22;x<RX-4;x+=22)g.fillRect(x-.5,TY-3,1,6);
+ if(S.fade>.003&&S.samples.length){const pts=[];
+  for(let i=S.samples.length-1;i>=0;i--){const s=S.samples[i],x=HX+S.dist-s.d;if(x>RX)break;if(x>=HX)pts.push(x,1.2+s.v*15)}
+  if(pts.length>=4){g.beginPath();g.moveTo(HX,TY);for(let i=0;i<pts.length;i+=2)g.lineTo(pts[i],TY-pts[i+1]);for(let i=pts.length-2;i>=0;i-=2)g.lineTo(pts[i],TY+pts[i+1]);g.closePath();
+   const gr=g.createLinearGradient(HX,0,RX,0);gr.addColorStop(0,RED);gr.addColorStop(.7,RED);gr.addColorStop(1,'rgba(240,67,44,0)');g.globalAlpha=S.fade;g.fillStyle=gr;g.fill();g.globalAlpha=1}}
+ flange(C1,S.angL);flange(C2,S.angR);
+ head(100,100,12,20,4);head(HX,92,20,28,6);
+ g.beginPath();g.arc(HX,102,3,0,TAU);g.fillStyle='#3d3934';g.fill();
+ if(S.lamp>.02){g.save();g.globalAlpha=S.lamp;g.shadowColor=RED;g.shadowBlur=10*SC;g.fillStyle=RED;g.beginPath();g.arc(HX,102,3,0,TAU);g.fill();g.restore()}}
+const live=()=>S.rec||S.rw||Math.abs(S.speed)>.003||S.fade>.003||Math.abs(S.lamp-(S.rec?1:0))>.01;
+function frame(t){raf=0;const dt=Math.min(.05,(t-S.t)/1000||0);S.t=t;step(dt);draw();if(live())raf=requestAnimationFrame(frame)}
+function wake(){if(!raf&&!document.hidden){S.t=performance.now();raf=requestAnimationFrame(frame)}}
+function sync(s){const was=S.rec,now=performance.now(),lv=Math.max(0,Math.min(1,(20*Math.log10(Math.max(1,s.peak||0)/32768)+57)/45));
+ S.rec=recording;S.pBase=Math.min(1,(s.seconds||0)/600);S.pAt=now;S.target=lv;S.at=now;
+ if(recording&&!was){S.samples=[];S.lastD=S.dist;S.lev=0;S.p=S.pBase}
+ if(RM.matches&&recording){S.dist+=10;S.samples.push({d:S.dist,v:lv});while(HX+S.dist-S.samples[0].d>RX)S.samples.shift()}
+ wake();if(RM.matches)draw()}
+RM.addEventListener('change',()=>{wake();draw()});
+new ResizeObserver(()=>{if(!raf)draw()}).observe(cv);
+
+/* Library: keyed rows so open playback is never rebuilt by a refresh. */
+function mkItem(t){const it=document.createElement('div'),b=document.createElement('button');it.className='item';it.dataset.id=t.id;b.className='take';b.type='button';b.append(document.createElement('span'),document.createElement('small'));it.append(b);
+ b.onclick=()=>{if(selected===t.id)closeTake(true);else showTake(takes.find(v=>v.id===t.id)||t,true).catch(showError)};return it}
+function mark(){for(const[id,it]of items){const b=it.firstChild,o=id===selected;b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-current',String(o))}}
+function drawLibrary(){
+ const list=$('#library'),ids=new Set(takes.map(t=>t.id));
+ for(const[id,it]of items)if(!ids.has(id)&&id!==selected){const d=$('#detail');if(it.contains(d))$('#app').append(d);it.remove();items.delete(id)}
+ takes.forEach((t,i)=>{let it=items.get(t.id);if(!it){it=mkItem(t);items.set(t.id,it)}
+  if(list.children[i]!==it)list.insertBefore(it,list.children[i]||null);
+  const b=it.firstChild,m=b.lastChild;setText(b.firstChild,label(t));setText(m,t.saved?time(t.seconds||0):'Recording');m.classList.toggle('live',!t.saved)});
+ mark();$('#empty').hidden=takes.length>0;
+ if(fresh&&takes[0]){fresh=false;const it=items.get(takes[0].id);it.classList.add('fresh');setTimeout(()=>it.classList.remove('fresh'),2000)}}
+async function refresh(older=false){
+ const before=older&&takes.length?'?before='+Number(takes.at(-1).id.slice(1)):'',rows=await api('/sessions'+before,{},'json');
+ if(older)takes=takes.concat(rows);else if(takes.length>20)takes=rows.concat(takes.filter(t=>!rows.some(r=>r.id===t.id)));else takes=rows;
+ if(older||takes.length<=20)$('#more').hidden=rows.length<20;
+ drawLibrary();const t=takes.find(v=>v.id===selected);if(t)await showTake(t,false)}
+
+/* Playback panel: transcript and notes are fetched once, then cached. */
+function releaseAudio(){const a=$('audio');if(a.dataset.take||a.getAttribute('src')){a.pause();a.removeAttribute('src');a.load();delete a.dataset.take}}
+function paint(t){
+ const c=cache.get(t.id)||{},a=$('audio'),ok=t.saved&&t.parts;
+ setText($('#title'),label(t));$('#wav').hidden=!ok;$('#txt').hidden=!t.transcribed;$('#retry').hidden=!t.retry;
+ if(ok){if(a.dataset.take!==t.id){a.src='/audio?id='+t.id;a.dataset.take=t.id}}else releaseAudio();
+ a.hidden=!ok;$('#wav').href='/audio?id='+t.id;$('#wav').download=t.id+'.wav';$('#txt').href='/text?id='+t.id;$('#txt').download=t.id+'.txt';
+ setText($('#transcript'),c.tr!==undefined?c.tr.trim()||'No speech detected.':t.transcribed?'Loading…':t.saved?'Waiting for transcription.':'Available after saving.');
+ setText($('#notes'),c.nt?c.nt:t.theme&&c.nt===undefined?'Loading…':t.retry?'Processing paused. Use Retry processing.':t.saved?'Waiting for session notes.':'Available after saving.')}
+async function load(t){
+ let c=cache.get(t.id);if(!c){c={};cache.set(t.id,c);if(cache.size>30)cache.delete(cache.keys().next().value)}
+ const cool=k=>Date.now()-(c[k]||0)<10000,need=[];
+ if(t.transcribed&&c.tr===undefined&&!cool('trE'))need.push('tr');
+ if(t.theme&&(c.nt===undefined||c.th!==t.theme)&&!cool('ntE'))need.push('nt');
+ if(!need.length||c.busy)return;
+ const id=t.id,sg=ctl.signal;let k;c.busy=true;
+ try{for(k of need){const v=await api((k==='tr'?'/text?id=':'/notes?id=')+id,{signal:sg},'text');if(sg.aborted||selected!==id)return;
+   if(k==='tr')c.tr=v;else{c.nt=v;c.th=t.theme}paint(takes.find(x=>x.id===id)||t)}}
+ catch(e){if(e.name==='AbortError')return;c[k+'E']=Date.now();showError(e)}
+ finally{c.busy=false}}
+async function showTake(t,user){
+ if(selected!==t.id){ctl?.abort();ctl=new AbortController();selected=t.id;releaseAudio();items.get(t.id).append($('#detail'))}
+ else if(!ctl)ctl=new AbortController();
+ $('#detail').hidden=false;paint(t);mark();
+ if(user)$('#detail').scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'});
+ await load(t)}
+function closeTake(focus){const id=selected;selected='';ctl?.abort();ctl=null;releaseAudio();$('#detail').hidden=true;mark();if(focus)items.get(id)?.firstChild.focus()}
+$('#close').onclick=()=>closeTake(true);
+$('#detail').onkeydown=e=>{if(e.key==='Escape'&&selected)closeTake(true)};
+$('#more').onclick=()=>refresh(true).catch(showError);
+$('#retry').onclick=()=>{const id=selected;post('/retry?id='+id).then(()=>{cache.delete(id);due=0;kick()}).catch(showError)};
+
+/* Status loop: serial, paused when hidden, stopped on auth expiry. */
+function apply(s){
+ const was=recording;recording=!!s.recording;card=!!s.card;if(was&&!recording)due=0;
+ setText($('#timer'),time(s.seconds||0));$('#face').classList.toggle('rec',recording);
+ const b=$('#record');b.disabled=!card||posting;b.classList.toggle('on',recording);setText($('#record span'),recording?'Save':'Record');
+ setText($('#state'),recording?'Recording':card?'Ready to record':'Card required');
+ const c=$('#connection');setText(c,s.online?'Wi-Fi connected':'Local hotspot');c.dataset.on=s.online?'1':'0';setText($('#cloud'),s.transcription||'');
+ const k=$('#climate'),ok=Number.isFinite(s.celsius);k.hidden=!ok;if(ok)setText(k,s.celsius.toFixed(1)+' °C   '+(Number.isFinite(s.humidity)?Math.round(s.humidity)+'% RH':''));
+ setText($('#error'),s.storage||'');sync(s)}
+function fail(m){setText($('#error'),m);setText($('#connection'),'Offline');$('#connection').dataset.on='0';$('#record').disabled=true;setText($('#state'),'Recorder unreachable')}
+async function poll(){
+ busy=true;let wait=recording?500:1800;
+ try{const s=await api('/status',{},'json');if(!paired){view(true);setText($('#pairError'),'')}apply(s);
+  if(--due<=0){due=recording?10:4;await refresh()}}
+ catch(e){if(!halted){if(paired){fail(e.message);wait=3000}else{view(false);setText($('#pairError'),e.message);wait=4000}}}
+ busy=false;
+ if(again){again=false;return poll()}
+ if(!halted&&!document.hidden)timer=setTimeout(poll,wait)}
+function kick(){clearTimeout(timer);if(busy)again=true;else poll()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!halted){kick();wake()}});
+
+$('#pair').onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;
+ try{await api('/pair',{method:'POST',headers:{'X-Hitchnote':'1'},body:$('#secret').value});$('#secret').value='';setText($('#pairError'),'');halted=false;due=0;kick()}
+ catch(err){setText($('#pairError'),err.message)}finally{if(b)b.disabled=false}};
+$('#logout').onclick=async()=>{try{await post('/unpair');location.reload()}catch(err){setText($('#settingsMsg'),err.message)}};
+$('#record').onclick=async()=>{const b=$('#record'),was=recording;posting=true;b.disabled=true;b.classList.add('press');navigator.vibrate?.(10);
+ try{await post(was?'/stop':'/start');if(was)fresh=true;due=0;kick()}catch(e){showError(e)}
+ finally{posting=false;b.classList.remove('press');b.disabled=!card}};
+
+/* Settings */
+$('#scan').onclick=async()=>{const b=$('#scan'),msg=$('#settingsMsg');b.disabled=true;setText(msg,'Scanning for networks…');
+ try{let r=await api('/networks',{},'json');for(let n=0;r.searching&&n<6;n++){await sleep(1100);r=await api('/networks',{},'json')}
+  const names=[...new Set(r.networks)];
+  $('#networks').replaceChildren(...names.map(n=>{const o=document.createElement('option');o.value=n;return o}));
+  $('#netlist').replaceChildren(...names.map(n=>{const x=document.createElement('button');x.type='button';x.textContent=n;x.onclick=()=>{$('#ssid').value=n;$('#psk').focus()};return x}));
+  setText(msg,names.length?names.length+(names.length===1?' network found. Choose it or type a name.':' networks found. Choose one or type a name.'):'No networks found. Enter the network name.');
+  if(!names.length)$('#ssid').focus()}
+ catch(e){setText(msg,e.message)}finally{b.disabled=false}};
+for(const form of [$('#wifi'),$('#cloudForm')])form.onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;
+ try{await post('/settings',{wifi:'',psk:'',key:'',...Object.fromEntries(new FormData(form))});form.reset();$('#netlist').replaceChildren();setText($('#settingsMsg'),'Saved. Reconnecting to the recorder…')}
+ catch(err){setText($('#settingsMsg'),err.message)}finally{if(b)b.disabled=false}};
+poll();
+</script></body></html>
